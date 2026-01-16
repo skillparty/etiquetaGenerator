@@ -1,14 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka+One&family=Lobster&family=Oswald:wght@400;700&family=Righteous&family=Inter:wght@400;500;600;800&display=swap');
+
 :root {
   /* Premium Dark Theme Palette */
-  --bg-app: #0f172a; /* Slate 900 */
-  --bg-panel: #1e293b; /* Slate 800 */
-  --bg-card: #2d3748; /* Slate 750 (Custom) */
-  --primary: #3b82f6; /* Blue 500 */
+  --bg-app: #0f172a;
+  /* Slate 900 */
+  --bg-panel: #1e293b;
+  /* Slate 800 */
+  --bg-card: #2d3748;
+  /* Slate 750 (Custom) */
+  --primary: #3b82f6;
+  /* Blue 500 */
   --primary-glow: rgba(59, 130, 246, 0.5);
-  --accent: #8b5cf6; /* Violet 500 */
-  --text-main: #f8fafc; /* Slate 50 */
-  --text-muted: #94a3b8; /* Slate 400 */
-  --border-color: #334155; /* Slate 700 */
+  --accent: #8b5cf6;
+  /* Violet 500 */
+  --text-main: #f8fafc;
+  /* Slate 50 */
+  --text-muted: #94a3b8;
+  /* Slate 400 */
+  --border-color: #334155;
+  /* Slate 700 */
 
   /* Glassmorphism */
   --glass-bg: rgba(30, 41, 59, 0.7);
@@ -46,6 +56,33 @@ body {
   flex-direction: column;
 }
 
-textarea, input {
+textarea,
+input {
   font-family: inherit;
 }
+
+/* Shape Definitions (Using Masks for better border support if needed, but clip-path is easier for now) */
+
+/* PIG Shape */
+.shape-pig {
+  border-radius: 20px;
+  /* Simplified pig silhouette via clip-path */
+  clip-path: polygon(15% 0%, 85% 0%, 100% 20%, 100% 80%, 85% 100%, 15% 100%, 0% 80%, 0% 20%,
+      10% 20%, 10% 10%
+      /* ears roughly */
+    );
+  /* Note: CSS shapes are tricky. For high fidelity, SVG masking in the component is better. 
+     For now, we will stick to rounded rectangular "badges" that imply the shape or use simple polygons.
+     To truly do "Pig", "Cow", "Lamb", proper SVG assets as backgrounds are best. 
+     Let's try a visual trick: 
+  */
+  background-image: none;
+}
+
+/* 
+ * NOTE: Providing high-fidelity animal shapes via pure CSS clip-paths is abstract. 
+ * A better approach for "Shapes" with borders is to use SVG backgrounds in the React component.
+ * However, preserving the existing "Border" system with clip-path is hard (borders get clipped).
+ * We will implement standard rounded shapes here, and handle the specific Animal Vectors in the JSX 
+ * by treating them as masking containers or background images if selected.
+ */

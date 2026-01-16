@@ -7,6 +7,19 @@ interface ShapePath {
   draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
 }
 
+// SVG Path definitions for reuse in LabelPreview (ClipPath & Frame)
+export const SVG_PATHS: Record<Exclude<ShapeType, 'rect' | 'custom'>, string> = {
+  'pig-body': `
+    M0.02,0.35 Q0.01,0.28 0.05,0.25 L0.08,0.22 Q0.06,0.15 0.04,0.12 L0.03,0.08 Q0.04,0.05 0.08,0.08 L0.12,0.15 Q0.15,0.12 0.2,0.15 Q0.22,0.08 0.2,0.04 Q0.22,0.01 0.26,0.05 L0.28,0.12 Q0.32,0.1 0.4,0.1 L0.85,0.1 Q0.92,0.1 0.95,0.18 L0.98,0.28 Q0.99,0.32 0.98,0.38 L0.95,0.42 Q0.96,0.5 0.95,0.6 L0.95,0.72 Q0.94,0.78 0.9,0.78 L0.88,0.78 L0.88,0.92 Q0.88,0.98 0.82,0.98 L0.78,0.98 Q0.74,0.98 0.74,0.92 L0.74,0.8 L0.35,0.8 L0.35,0.92 Q0.35,0.98 0.29,0.98 L0.25,0.98 Q0.21,0.98 0.21,0.92 L0.21,0.78 L0.15,0.78 Q0.08,0.78 0.06,0.7 L0.05,0.55 Q0.03,0.45 0.02,0.35 Z
+  `,
+  'cow-body': `
+    M0.02,0.4 Q0.01,0.35 0.03,0.3 L0.06,0.25 Q0.04,0.18 0.02,0.12 L0.01,0.06 Q0.02,0.02 0.06,0.05 L0.1,0.15 L0.15,0.2 Q0.12,0.12 0.14,0.06 Q0.16,0.02 0.2,0.06 L0.22,0.15 Q0.28,0.1 0.4,0.1 L0.75,0.1 Q0.82,0.1 0.88,0.06 Q0.92,0.02 0.96,0.08 L0.94,0.15 Q0.98,0.2 0.98,0.3 L0.97,0.45 Q0.98,0.55 0.96,0.65 L0.95,0.72 L0.92,0.72 L0.92,0.92 Q0.92,0.98 0.86,0.98 L0.82,0.98 Q0.78,0.98 0.78,0.92 L0.78,0.75 L0.32,0.75 L0.32,0.92 Q0.32,0.98 0.26,0.98 L0.22,0.98 Q0.18,0.98 0.18,0.92 L0.18,0.72 L0.1,0.72 Q0.05,0.7 0.04,0.6 L0.03,0.5 Q0.02,0.45 0.02,0.4 Z
+  `,
+  'lamb-body': `
+    M0.08,0.4 Q0.05,0.35 0.06,0.28 Q0.04,0.22 0.06,0.18 Q0.08,0.12 0.14,0.15 Q0.12,0.08 0.15,0.05 Q0.2,0.02 0.24,0.08 Q0.28,0.04 0.35,0.06 Q0.42,0.02 0.5,0.06 Q0.58,0.02 0.65,0.06 Q0.72,0.04 0.78,0.08 Q0.85,0.05 0.9,0.12 Q0.95,0.18 0.94,0.28 Q0.98,0.35 0.96,0.45 Q0.98,0.55 0.95,0.65 Q0.92,0.72 0.88,0.72 L0.88,0.92 Q0.88,0.98 0.82,0.98 L0.78,0.98 Q0.74,0.98 0.74,0.92 L0.74,0.75 Q0.6,0.78 0.5,0.78 Q0.4,0.78 0.3,0.75 L0.3,0.92 Q0.3,0.98 0.24,0.98 L0.2,0.98 Q0.16,0.98 0.16,0.92 L0.16,0.72 Q0.1,0.7 0.08,0.6 Q0.05,0.5 0.08,0.4 Z
+  `
+};
+
 // Función helper para escalar coordenadas normalizadas
 const scale = (val: number, size: number) => val * size;
 
@@ -166,6 +179,7 @@ export const SHAPE_PATHS: Record<Exclude<ShapeType, 'custom'>, ShapePath> = {
       ctx.lineTo(scale(0.2, width), scale(0.98, height));
       ctx.quadraticCurveTo(scale(0.16, width), scale(0.98, height), scale(0.16, width), scale(0.92, height));
       ctx.lineTo(scale(0.16, width), scale(0.72, height));
+      // Back to start logic
       ctx.quadraticCurveTo(scale(0.1, width), scale(0.7, height), scale(0.08, width), scale(0.6, height));
       ctx.quadraticCurveTo(scale(0.05, width), scale(0.5, height), scale(0.08, width), scale(0.4, height));
       ctx.closePath();
@@ -255,8 +269,10 @@ export const applyShapeMask = (
     }
 
     // Para formas predefinidas (pig, cow, lamb)
-    if (shape !== 'custom' && SHAPE_PATHS[shape]) {
-      SHAPE_PATHS[shape].draw(ctx, width, height);
+    // NOTE: Casting shape to exclude 'custom' as we handled it above
+    const safeShape = shape as Exclude<ShapeType, 'custom'>;
+    if (shape !== 'custom' && SHAPE_PATHS[safeShape]) {
+      SHAPE_PATHS[safeShape].draw(ctx, width, height);
       ctx.clip();
       ctx.drawImage(sourceCanvas, 0, 0);
       resolve(outputCanvas);

@@ -2,11 +2,11 @@ import React, { useRef, useState, CSSProperties } from 'react';
 import html2canvas from 'html2canvas';
 import { Download, Loader2, AlertCircle, X } from 'lucide-react';
 import { useLabelContext } from '../context/LabelContext';
-import { applyShapeMask } from '../utils/shapesPaths';
+import { applyShapeMask, SVG_PATHS, ShapeType } from '../utils/shapesPaths';
 import './LabelPreview.css';
 
 interface CustomCSSProperties extends CSSProperties {
-  '--mask-url'?: string;
+    '--mask-url'?: string;
 }
 
 const LabelPreview: React.FC = () => {
@@ -71,6 +71,30 @@ const LabelPreview: React.FC = () => {
 
     const dismissError = () => setError(null);
 
+    // Frame Config Logic
+    const getFrameStyles = () => {
+        const color = 'var(--card-text)'; // Default to text color for frame
+        const secondary = 'var(--accent-text)'; // Secondary color
+
+        switch (data.frame) {
+            case 'bold':
+                return { stroke: color, strokeWidth: '0.04', strokeDasharray: 'none' };
+            case 'coupon':
+                return { stroke: secondary, strokeWidth: '0.015', strokeDasharray: '0.03, 0.02', strokeLinecap: 'round' };
+            case 'classic':
+                // Double strokes require multiple paths, handling simplified here as single thick
+                // Better: we can render two paths if needed. For now sticking to one sophisticated style.
+                return { stroke: color, strokeWidth: '0.01', strokeDasharray: 'none' }; // Simple classic thin
+            case 'standard':
+            default:
+                return { stroke: 'transparent', strokeWidth: '0', strokeDasharray: 'none' };
+        }
+    };
+
+    const frameStyle = getFrameStyles();
+    const isSvgShape = data.shape !== 'rect' && data.shape !== 'custom' && SVG_PATHS[data.shape as keyof typeof SVG_PATHS];
+    const svgPath = isSvgShape ? SVG_PATHS[data.shape as keyof typeof SVG_PATHS] : '';
+
     return (
         <div className="preview-panel">
             <div className="preview-header">
@@ -97,127 +121,12 @@ const LabelPreview: React.FC = () => {
 
             <svg width="0" height="0" style={{ position: 'absolute' }}>
                 <defs>
-                    {/* PIG - Realistic pig silhouette facing right */}
-                    <clipPath id="shape-pig-body" clipPathUnits="objectBoundingBox">
-                        <path d="
-                            M0.02,0.35
-                            Q0.01,0.28 0.05,0.25
-                            L0.08,0.22
-                            Q0.06,0.15 0.04,0.12
-                            L0.03,0.08
-                            Q0.04,0.05 0.08,0.08
-                            L0.12,0.15
-                            Q0.15,0.12 0.2,0.15
-                            Q0.22,0.08 0.2,0.04
-                            Q0.22,0.01 0.26,0.05
-                            L0.28,0.12
-                            Q0.32,0.1 0.4,0.1
-                            L0.85,0.1
-                            Q0.92,0.1 0.95,0.18
-                            L0.98,0.28
-                            Q0.99,0.32 0.98,0.38
-                            L0.95,0.42
-                            Q0.96,0.5 0.95,0.6
-                            L0.95,0.72
-                            Q0.94,0.78 0.9,0.78
-                            L0.88,0.78
-                            L0.88,0.92
-                            Q0.88,0.98 0.82,0.98
-                            L0.78,0.98
-                            Q0.74,0.98 0.74,0.92
-                            L0.74,0.8
-                            L0.35,0.8
-                            L0.35,0.92
-                            Q0.35,0.98 0.29,0.98
-                            L0.25,0.98
-                            Q0.21,0.98 0.21,0.92
-                            L0.21,0.78
-                            L0.15,0.78
-                            Q0.08,0.78 0.06,0.7
-                            L0.05,0.55
-                            Q0.03,0.45 0.02,0.35
-                            Z
-                        " />
-                    </clipPath>
-
-                    {/* COW - Realistic cow silhouette facing right */}
-                    <clipPath id="shape-cow-body" clipPathUnits="objectBoundingBox">
-                        <path d="
-                            M0.02,0.4
-                            Q0.01,0.35 0.03,0.3
-                            L0.06,0.25
-                            Q0.04,0.18 0.02,0.12
-                            L0.01,0.06
-                            Q0.02,0.02 0.06,0.05
-                            L0.1,0.15
-                            L0.15,0.2
-                            Q0.12,0.12 0.14,0.06
-                            Q0.16,0.02 0.2,0.06
-                            L0.22,0.15
-                            Q0.28,0.1 0.4,0.1
-                            L0.75,0.1
-                            Q0.82,0.1 0.88,0.06
-                            Q0.92,0.02 0.96,0.08
-                            L0.94,0.15
-                            Q0.98,0.2 0.98,0.3
-                            L0.97,0.45
-                            Q0.98,0.55 0.96,0.65
-                            L0.95,0.72
-                            L0.92,0.72
-                            L0.92,0.92
-                            Q0.92,0.98 0.86,0.98
-                            L0.82,0.98
-                            Q0.78,0.98 0.78,0.92
-                            L0.78,0.75
-                            L0.32,0.75
-                            L0.32,0.92
-                            Q0.32,0.98 0.26,0.98
-                            L0.22,0.98
-                            Q0.18,0.98 0.18,0.92
-                            L0.18,0.72
-                            L0.1,0.72
-                            Q0.05,0.7 0.04,0.6
-                            L0.03,0.5
-                            Q0.02,0.45 0.02,0.4
-                            Z
-                        " />
-                    </clipPath>
-
-                    {/* LAMB - Fluffy lamb silhouette with wool texture */}
-                    <clipPath id="shape-lamb-body" clipPathUnits="objectBoundingBox">
-                        <path d="
-                            M0.08,0.4
-                            Q0.05,0.35 0.06,0.28
-                            Q0.04,0.22 0.06,0.18
-                            Q0.08,0.12 0.14,0.15
-                            Q0.12,0.08 0.15,0.05
-                            Q0.2,0.02 0.24,0.08
-                            Q0.28,0.04 0.35,0.06
-                            Q0.42,0.02 0.5,0.06
-                            Q0.58,0.02 0.65,0.06
-                            Q0.72,0.04 0.78,0.08
-                            Q0.85,0.05 0.9,0.12
-                            Q0.95,0.18 0.94,0.28
-                            Q0.98,0.35 0.96,0.45
-                            Q0.98,0.55 0.95,0.65
-                            Q0.92,0.72 0.88,0.72
-                            L0.88,0.92
-                            Q0.88,0.98 0.82,0.98
-                            L0.78,0.98
-                            Q0.74,0.98 0.74,0.92
-                            L0.74,0.75
-                            Q0.6,0.78 0.5,0.78
-                            Q0.4,0.78 0.3,0.75
-                            L0.3,0.92
-                            Q0.3,0.98 0.24,0.98
-                            L0.2,0.98
-                            Q0.16,0.98 0.16,0.92
-                            L0.16,0.72
-                            Q0.1,0.7 0.08,0.6
-                            Q0.05,0.5 0.08,0.4
-                            Z
-                        " />
-                    </clipPath>
+                    {/* Define ClipPaths from Constants */}
+                    {Object.entries(SVG_PATHS).map(([key, d]) => (
+                        <clipPath key={key} id={`shape-${key}`} clipPathUnits="objectBoundingBox">
+                            <path d={d} />
+                        </clipPath>
+                    ))}
                 </defs>
             </svg>
 
@@ -231,6 +140,34 @@ const LabelPreview: React.FC = () => {
                         '--mask-url': data.shape === 'custom' && data.customShape ? `url(${data.customShape})` : 'none',
                     } as CustomCSSProperties}
                 >
+                    {/* SVG Frame Overlay - Only for preset shapes */}
+                    {isSvgShape && data.frame !== 'standard' && (
+                        <svg
+                            className="shape-frame-overlay"
+                            viewBox="0 0 1 1"
+                            preserveAspectRatio="none"
+                            style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '100%',
+                                pointerEvents: 'none',
+                                zIndex: 0
+                            }}
+                        >
+                            <path
+                                d={svgPath}
+                                fill="none"
+                                vectorEffect="non-scaling-stroke"
+                                stroke={frameStyle.stroke}
+                                strokeWidth={frameStyle.strokeWidth}
+                                strokeDasharray={frameStyle.strokeDasharray}
+                                strokeLinecap="round" // Fix type if needed, but it's a string here
+                            />
+                        </svg>
+                    )}
+
                     <div
                         className="label-header"
                         style={{ justifyContent: data.logoAlign === 'center' ? 'center' : data.logoAlign === 'right' ? 'flex-end' : 'flex-start' }}

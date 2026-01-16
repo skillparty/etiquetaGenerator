@@ -1,7 +1,8 @@
 import React, { useRef, useState, CSSProperties } from 'react';
 import html2canvas from 'html2canvas';
-import { Download, Loader2, AlertCircle, X } from 'lucide-react';
+import { Download, Loader2, AlertCircle, X, FileText } from 'lucide-react';
 import { useLabelContext } from '../context/LabelContext';
+import { jsPDF } from 'jspdf';
 import { applyShapeMask, SVG_PATHS, ShapeType } from '../utils/shapesPaths';
 import './LabelPreview.css';
 
@@ -69,6 +70,69 @@ const LabelPreview: React.FC = () => {
         }
     };
 
+    const handleDownloadPDF = async (): Promise<void> => {
+        if (!labelRef.current) return;
+        setDownloading(true);
+        setError(null);
+
+        const element = labelRef.current;
+        const elementStyle = element.style as CSSStyleDeclaration & { webkitClipPath?: string; webkitMaskImage?: string };
+        const originalClipPath = element.style.clipPath;
+        const originalWebkitClipPath = elementStyle.webkitClipPath || '';
+        const originalMaskImage = element.style.maskImage;
+        const originalWebkitMaskImage = elementStyle.webkitMaskImage || '';
+
+        try {
+            element.style.clipPath = 'none';
+            elementStyle.webkitClipPath = 'none';
+            element.style.maskImage = 'none';
+            elementStyle.webkitMaskImage = 'none';
+
+            const rawCanvas = await html2canvas(element, {
+                scale: 3,
+                backgroundColor: data.shape === 'rect' ? '#ffffff' : null,
+                useCORS: true,
+                logging: false,
+            });
+
+            const maskedCanvas = await applyShapeMask(
+                rawCanvas,
+                data.shape,
+                data.customShape
+            );
+
+            const imgData = maskedCanvas.toDataURL('image/png');
+
+            // Generate PDF exactly matching dimension of image (px)
+            const pdfWidth = maskedCanvas.width;
+            const pdfHeight = maskedCanvas.height;
+
+            const pdf = new jsPDF({
+                orientation: pdfWidth > pdfHeight ? 'landscape' : 'portrait',
+                unit: 'px',
+                format: [pdfWidth, pdfHeight]
+            });
+
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+
+            const fileName = data.productName
+                ? `${data.productName.replace(/\s+/g, '-').toLowerCase()}-label.pdf`
+                : 'etiqueta.pdf';
+
+            pdf.save(fileName);
+
+        } catch (err) {
+            console.error('PDF Download failed', err);
+            setError('Error al generar el PDF. Por favor, intenta de nuevo.');
+        } finally {
+            element.style.clipPath = originalClipPath;
+            elementStyle.webkitClipPath = originalWebkitClipPath;
+            element.style.maskImage = originalMaskImage;
+            elementStyle.webkitMaskImage = originalWebkitMaskImage;
+            setDownloading(false);
+        }
+    };
+
     const dismissError = () => setError(null);
 
     // Frame Config Logic
@@ -99,14 +163,27 @@ const LabelPreview: React.FC = () => {
         <div className="preview-panel">
             <div className="preview-header">
                 <h2><span className="step-number">2</span> Vista Previa</h2>
-                <button
-                    className="action-btn"
-                    onClick={handleDownload}
-                    disabled={downloading}
-                >
-                    {downloading ? <Loader2 className="spin" size={18} /> : <Download size={18} />}
-                    <span>Descargar Etiqueta</span>
-                </button>
+                <div className="action-buttons" style={{ display: 'flex', gap: '0.75rem' }}>
+                    <button
+                        className="action-btn"
+                        onClick={handleDownload}
+                        disabled={downloading}
+                        title="Descargar Imagen Transparente"
+                    >
+                        {downloading ? <Loader2 className="spin" size={18} /> : <Download size={18} />}
+                        <span>PNG</span>
+                    </button>
+                    <button
+                        className="action-btn secondary"
+                        onClick={handleDownloadPDF}
+                        disabled={downloading}
+                        title="Descargar Documento para Imprimir"
+                        style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}
+                    >
+                        {downloading ? <Loader2 className="spin" size={18} /> : <FileText size={18} />}
+                        <span>PDF</span>
+                    </button>
+                </div>
             </div>
 
             {error && (
@@ -168,19 +245,43 @@ const LabelPreview: React.FC = () => {
                         </svg>
                     )}
 
+                    {/* Background Texture Layer */}
+                    {data.logo && data.logoAsBackground && (
+                        <div
+                            className="background-texture"
+                            style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '100%',
+                                backgroundImage: `url(${data.logo})`,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                opacity: 0.15,
+                                pointerEvents: 'none',
+                                zIndex: 0
+                            }}
+                        />
+                    )}
+
                     <div
                         className="label-header"
-                        style={{ justifyContent: data.logoAlign === 'center' ? 'center' : data.logoAlign === 'right' ? 'flex-end' : 'flex-start' }}
+                        style={{
+                            justifyContent: data.logoAlign === 'center' ? 'center' : data.logoAlign === 'right' ? 'flex-end' : 'flex-start',
+                            position: 'relative', // Ensure header stays above background
+                            zIndex: 1
+                        }}
                     >
-                        {data.logo ? (
+                        {data.logo && !data.logoAsBackground ? (
                             <img
                                 src={data.logo}
                                 alt="Brand"
-                                className="brand-logo"
-                                style={{ height: `${data.logoSize}%` }}
+                                className={`brand-logo style-${data.logoStyle || 'none'}`}
+                                style={{ height: `${data.logoSize}px` }}
                             />
                         ) : (
-                            <div className="logo-placeholder">LOGO</div>
+                            !data.logoAsBackground && <div className="logo-placeholder">LOGO</div>
                         )}
                     </div>
 

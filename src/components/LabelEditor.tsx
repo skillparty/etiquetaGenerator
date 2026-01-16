@@ -1,15 +1,15 @@
 import React, { useRef, useState, ChangeEvent, ReactNode } from 'react';
-import { Upload, Type, DollarSign, Scale, Palette, Frame, Maximize, AlignLeft, AlignCenter, AlignRight, ChevronDown, ChevronUp, Move, LucideIcon } from 'lucide-react';
+import { Upload, Type, DollarSign, Scale, Palette, Frame, Maximize, AlignLeft, AlignCenter, AlignRight, ChevronDown, ChevronUp, Move, LucideIcon, Image as ImageIcon, Circle, Square, BoxSelect } from 'lucide-react';
 import { useLabelContext } from '../context/LabelContext';
 import type { LabelData } from '../types';
 import './LabelEditor.css';
 
 interface AccordionItemProps {
-  title: string;
-  isOpen: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-  icon?: LucideIcon;
+    title: string;
+    isOpen: boolean;
+    onToggle: () => void;
+    children: ReactNode;
+    icon?: LucideIcon;
 }
 
 const AccordionItem: React.FC<AccordionItemProps> = ({ title, isOpen, onToggle, children, icon: Icon }) => (
@@ -26,10 +26,10 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ title, isOpen, onToggle, 
 );
 
 interface TextControlGroupProps {
-  label: string;
-  prefix: 'productName' | 'price' | 'weight';
-  data: LabelData;
-  updateField: <K extends keyof LabelData>(field: K, value: LabelData[K]) => void;
+    label: string;
+    prefix: 'productName' | 'price' | 'weight';
+    data: LabelData;
+    updateField: <K extends keyof LabelData>(field: K, value: LabelData[K]) => void;
 }
 
 const TextControlGroup: React.FC<TextControlGroupProps> = ({ label, prefix, data, updateField }) => {
@@ -293,39 +293,88 @@ const LabelEditor: React.FC = () => {
 
                     {data.logo && (
                         <div className="logo-controls">
-                            <div className="control-row">
-                                <label className="sub-label"><Maximize size={14} /> Tamaño</label>
-                                <input
-                                    type="range"
-                                    min="20"
-                                    max="150"
-                                    value={data.logoSize || 100}
-                                    onChange={(e) => updateField('logoSize', Number(e.target.value))}
-                                />
+                            <div className="control-row" style={{ alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                                <label className="sub-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={data.logoAsBackground}
+                                        onChange={(e) => updateField('logoAsBackground', e.target.checked)}
+                                        style={{ width: 'auto', margin: 0 }}
+                                    />
+                                    <span style={{ fontSize: '0.9rem' }}>Usar como fondo</span>
+                                </label>
                             </div>
-                            <div className="control-row">
-                                <label className="sub-label">Alineación</label>
-                                <div className="align-buttons">
-                                    <button
-                                        className={`icon-btn ${data.logoAlign === 'left' ? 'active' : ''}`}
-                                        onClick={() => updateField('logoAlign', 'left')}
-                                    >
-                                        <AlignLeft size={16} />
-                                    </button>
-                                    <button
-                                        className={`icon-btn ${data.logoAlign === 'center' ? 'active' : ''}`}
-                                        onClick={() => updateField('logoAlign', 'center')}
-                                    >
-                                        <AlignCenter size={16} />
-                                    </button>
-                                    <button
-                                        className={`icon-btn ${data.logoAlign === 'right' ? 'active' : ''}`}
-                                        onClick={() => updateField('logoAlign', 'right')}
-                                    >
-                                        <AlignRight size={16} />
-                                    </button>
-                                </div>
-                            </div>
+
+                            {!data.logoAsBackground && (
+                                <>
+                                    <div className="control-row">
+                                        <label className="sub-label"><Maximize size={14} /> Tamaño</label>
+                                        <input
+                                            type="range"
+                                            min="20"
+                                            max="150"
+                                            value={data.logoSize || 100}
+                                            onChange={(e) => updateField('logoSize', Number(e.target.value))}
+                                        />
+                                    </div>
+                                    <div className="control-row">
+                                        <label className="sub-label">Alineación</label>
+                                        <div className="align-buttons">
+                                            <button
+                                                className={`icon-btn ${data.logoAlign === 'left' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoAlign', 'left')}
+                                            >
+                                                <AlignLeft size={16} />
+                                            </button>
+                                            <button
+                                                className={`icon-btn ${data.logoAlign === 'center' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoAlign', 'center')}
+                                            >
+                                                <AlignCenter size={16} />
+                                            </button>
+                                            <button
+                                                className={`icon-btn ${data.logoAlign === 'right' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoAlign', 'right')}
+                                            >
+                                                <AlignRight size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="control-row">
+                                        <label className="sub-label">Estilo</label>
+                                        <div className="align-buttons">
+                                            <button
+                                                className={`icon-btn ${data.logoStyle === 'none' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoStyle', 'none')}
+                                                title="Cuadrado"
+                                            >
+                                                <Square size={16} />
+                                            </button>
+                                            <button
+                                                className={`icon-btn ${data.logoStyle === 'rounded' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoStyle', 'rounded')}
+                                                title="Redondeado"
+                                            >
+                                                <BoxSelect size={16} />
+                                            </button>
+                                            <button
+                                                className={`icon-btn ${data.logoStyle === 'circle' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoStyle', 'circle')}
+                                                title="Circular"
+                                            >
+                                                <Circle size={16} />
+                                            </button>
+                                            <button
+                                                className={`icon-btn ${data.logoStyle === 'thumbnail' ? 'active' : ''}`}
+                                                onClick={() => updateField('logoStyle', 'thumbnail')}
+                                                title="Marco"
+                                            >
+                                                <Frame size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     )}
                 </div>

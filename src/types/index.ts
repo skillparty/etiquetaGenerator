@@ -24,6 +24,8 @@ export interface LabelData {
   shape: 'rect' | 'pig-body' | 'cow-body' | 'lamb-body' | 'custom';
   customShape: string | null;
   currency: '$' | 'Bs' | '€';
+  logoAsBackground: boolean;
+  logoStyle: 'none' | 'rounded' | 'circle' | 'thumbnail';
 }
 
 export interface LabelContextType {

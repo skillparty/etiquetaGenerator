@@ -12,7 +12,7 @@ const defaultData: LabelData = {
   logo: null,
   theme: 'modern',
   frame: 'standard',
-  logoSize: 100,
+  logoSize: 50,
   logoAlign: 'left',
   productNameSize: 100,
   productNameAlign: 'left',
@@ -30,6 +30,8 @@ const defaultData: LabelData = {
   shape: 'rect',
   customShape: null,
   currency: '$',
+  logoAsBackground: false,
+  logoStyle: 'none',
 };
 
 const LabelContext = createContext<LabelContextType | null>(null);
